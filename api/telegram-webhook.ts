@@ -1,4 +1,12 @@
-export default async function handler(req, res) {
+
+declare const process: {
+  env: {
+    TELEGRAM_BOT_TOKEN?: string;
+  };
+};
+
+export default async function handler(req: any, res: any) {
+  // Only allow POST requests
   if (req.method !== "POST") {
     return res.status(405).json({
       ok: false,
@@ -6,6 +14,7 @@ export default async function handler(req, res) {
     });
   }
 
+  // Get Telegram bot token from Vercel environment variables
   const token = process.env.TELEGRAM_BOT_TOKEN;
 
   if (!token) {
@@ -26,6 +35,7 @@ export default async function handler(req, res) {
 
   const request = update.chat_join_request;
 
+  // Ignore updates that are not join requests
   if (!request) {
     return res.status(200).json({
       ok: true,
@@ -43,8 +53,8 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(
       "https://api.telegram.org/bot" +
-      token +
-      "/approveChatJoinRequest",
+        token +
+        "/approveChatJoinRequest",
       {
         method: "POST",
         headers: {
