@@ -1,12 +1,6 @@
 
-declare const process: {
-  env: {
-    TELEGRAM_BOT_TOKEN?: string;
-  };
-};
-
 export default async function handler(req: any, res: any) {
-  // Only allow Telegram POST requests
+  // Only accept POST requests from Telegram
   if (req.method !== "POST") {
     return res.status(405).json({
       ok: false,
@@ -14,10 +8,11 @@ export default async function handler(req: any, res: any) {
     });
   }
 
+  // Read bot token from Vercel environment variables
   const token = process.env.TELEGRAM_BOT_TOKEN;
 
   if (!token) {
-    console.error("TELEGRAM_BOT_TOKEN is missing");
+    console.error("ERROR: TELEGRAM_BOT_TOKEN is missing");
 
     return res.status(500).json({
       ok: false,
@@ -26,23 +21,26 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
+    // Read Telegram update
     let update = req.body;
 
-    // Handle string request body if necessary
     if (typeof update === "string") {
       update = JSON.parse(update);
     }
 
     if (!update || typeof update !== "object") {
+      console.error("ERROR: Invalid Telegram update");
+
       return res.status(400).json({
         ok: false,
         error: "Invalid request body"
       });
     }
 
+    // Get join request
     const request = update.chat_join_request;
 
-    // Ignore other Telegram updates
+    // Ignore updates that are not join requests
     if (!request) {
       return res.status(200).json({
         ok: true,
@@ -50,13 +48,24 @@ export default async function handler(req: any, res: any) {
       });
     }
 
-    if (!request.chat?.id || !request.from?.id) {
+    // Validate chat and user IDs
+    if (
+      request.chat?.id === undefined ||
+      request.from?.id === undefined
+    ) {
+      console.error("ERROR: Chat ID or User ID missing");
+
       return res.status(400).json({
         ok: false,
         error: "Invalid join request"
       });
     }
 
+    console.log("Join request received");
+    console.log("Chat ID:", request.chat.id);
+    console.log("User ID:", request.from.id);
+
+    // Approve Telegram join request
     const telegramResponse = await fetch(
       "https://api.telegram.org/bot" +
         token +
@@ -75,31 +84,32 @@ export default async function handler(req: any, res: any) {
 
     const result = await telegramResponse.json();
 
+    // Check Telegram API response
     if (!telegramResponse.ok || !result.ok) {
-      console.error("Telegram approval failed:", result);
+      console.error("TELEGRAM APPROVAL FAILED:", result);
 
       return res.status(502).json({
         ok: false,
-        error: result.description || "Approval failed"
+        error: result.description || "Telegram approval failed"
       });
     }
 
     console.log(
-      "Join request approved for user:",
+      "SUCCESS: Join request approved for user:",
       request.from.id
     );
 
     return res.status(200).json({
       ok: true,
-      message: "Join request approved"
+      message: "Join request approved successfully"
     });
 
-  } catch (error) {
-    console.error("Webhook error:", error);
+  } catch (error: any) {
+    console.error("WEBHOOK ERROR:", error?.message || error);
 
     return res.status(500).json({
       ok: false,
-      error: "Webhook processing failed"
+      error: error?.message || "Webhook processing failed"
     });
   }
 }
