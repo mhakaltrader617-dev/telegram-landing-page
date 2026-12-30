@@ -46,7 +46,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2196600514260705');
+fbq('init', '1209926861527523');
 fbq('track', 'PageView');
 </script>
 <!-- End Meta Pixel Code -->
@@ -55,8 +55,9 @@ fbq('track', 'PageView');
 <body>
 <noscript>
   <img height="1" width="1" style="display:none"
-       src="https://www.facebook.com/tr?id=2196600514260705&ev=PageView&noscript=1" />
+       src="https://www.facebook.com/tr?id=1209926861527523&ev=PageView&noscript=1" />
 </noscript>
+
 
 <main class="page">
 <header class="hero">
@@ -67,6 +68,10 @@ fbq('track', 'PageView');
 </header>
 <section class="content">
 <div class="approval"><span>✓</span> Govt. Approved &amp; ISO 9001:2015 Certified</div>
+<a class="telegram" href="https://t.me/+NNAa9wgKuGQ1ZGU1" target="_blank" rel="noopener noreferrer">
+<div class="main">✈️ &nbsp; JOIN TELEGRAM GROUP</div>
+<div class="subline">👉 Click Here To Join &amp; Start Project Work</div>
+</a>
 <div class="project">📜 HANDWRITING PROJECT WORK 2026 📜</div>
 <a class="telegram" href="https://t.me/+NNAa9wgKuGQ1ZGU1" target="_blank" rel="noopener noreferrer">
 <div class="main">✈️ &nbsp; JOIN TELEGRAM GROUP</div>
@@ -81,8 +86,45 @@ fbq('track', 'PageView');
 <li><strong>Eligibility:</strong> Basic Neat Handwriting Required.</li>
 </ul>
 </section>
+<a class="telegram" href="https://t.me/+NNAa9wgKuGQ1ZGU1" target="_blank" rel="noopener noreferrer">
+<div class="main">✈️ &nbsp; JOIN TELEGRAM GROUP</div>
+<div class="subline">👉 Click Here To Join &amp; Start Project Work</div>
+</a>
 <footer>🔒 Official Portal • All Rights Reserved © National Book Publication</footer>
 </section>
 </main>
+
+
+<script>
+(function () {
+  function cookie(name) {
+    var item = document.cookie.split('; ').find(function (row) { return row.indexOf(name + '=') === 0; });
+    return item ? decodeURIComponent(item.substring(name.length + 1)) : null;
+  }
+  document.querySelectorAll('a.telegram').forEach(function (link) {
+    link.addEventListener('click', async function (event) {
+      event.preventDefault();
+      if (link.dataset.busy === '1') return;
+      link.dataset.busy = '1';
+      var fallback = link.href;
+      try {
+        var response = await fetch('/api/telegram-click', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fbp: cookie('_fbp'),
+            fbc: cookie('_fbc'),
+            fbclid: new URLSearchParams(window.location.search).get('fbclid')
+          })
+        });
+        var result = await response.json();
+        window.location.href = result && result.ok && result.invite_url ? result.invite_url : fallback;
+      } catch (error) {
+        window.location.href = fallback;
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
