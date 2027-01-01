@@ -12,7 +12,7 @@ export default async function handler(req: any, res: any) {
     // Visiting this endpoint after deployment repairs a missing allowed_updates setting.
     const botToken = process.env.BOT_TOKEN;
     const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
-    const host = process.env.VERCEL_URL || "telegram-landing-page-five.vercel.app";
+    const host = "telegram-landing-page-five.vercel.app";
 
     if (!botToken || !webhookSecret) {
       return res.status(500).json({
