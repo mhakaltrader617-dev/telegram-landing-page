@@ -95,36 +95,5 @@ fbq('track', 'PageView');
 </main>
 
 
-<script>
-(function () {
-  function cookie(name) {
-    var item = document.cookie.split('; ').find(function (row) { return row.indexOf(name + '=') === 0; });
-    return item ? decodeURIComponent(item.substring(name.length + 1)) : null;
-  }
-  document.querySelectorAll('a.telegram').forEach(function (link) {
-    link.addEventListener('click', async function (event) {
-      event.preventDefault();
-      if (link.dataset.busy === '1') return;
-      link.dataset.busy = '1';
-      var fallback = link.href;
-      try {
-        var response = await fetch('/api/telegram-click', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fbp: cookie('_fbp'),
-            fbc: cookie('_fbc'),
-            fbclid: new URLSearchParams(window.location.search).get('fbclid')
-          })
-        });
-        var result = await response.json();
-        window.location.href = result && result.ok && result.invite_url ? result.invite_url : fallback;
-      } catch (error) {
-        window.location.href = fallback;
-      }
-    });
-  });
-})();
-</script>
 </body>
 </html>
