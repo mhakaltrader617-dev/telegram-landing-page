@@ -41,12 +41,13 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ ok: true, ignored: true });
     }
 
-    const pixelId = process.env.META_PIXEL_ID;
+    // Keep the server event destination identical to the Pixel installed in index.html.
+    const pixelId = "4970917816455514";
     const accessToken = process.env.META_ACCESS_TOKEN;
 
-    if (!pixelId || !accessToken) {
-      console.error("Meta CAPI is not configured: META_PIXEL_ID or META_ACCESS_TOKEN is missing");
-      return res.status(500).json({ ok: false, error: "Meta CAPI configuration missing" });
+    if (!accessToken) {
+      console.error("Meta CAPI is not configured: META_ACCESS_TOKEN is missing");
+      return res.status(500).json({ ok: false, error: "Meta CAPI access token missing" });
     }
 
     const eventId = `telegram_subscribe_${event.chat?.id ?? "chat"}_${user.id}`;
@@ -57,7 +58,6 @@ export default async function handler(req: any, res: any) {
           event_time: Math.floor(Date.now() / 1000),
           event_id: eventId,
           action_source: "chat",
-          event_source_url: "https://www.mahadevhobby.com/",
           user_data: {
             // Telegram user ID is sent as a normalized, SHA-256 hashed external ID.
             external_id: [sha256(String(user.id))],
