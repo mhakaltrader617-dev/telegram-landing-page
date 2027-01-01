@@ -7,8 +7,52 @@ function sha256(value: string): string {
 }
 
 export default async function handler(req: any, res: any) {
+  if (req.method === "GET") {
+    // Re-register the webhook with chat_member updates enabled.
+    // Visiting this endpoint after deployment repairs a missing allowed_updates setting.
+    const botToken = process.env.BOT_TOKEN;
+    const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    const host = process.env.VERCEL_URL || "telegram-landing-page-five.vercel.app";
+
+    if (!botToken || !webhookSecret) {
+      return res.status(500).json({
+        ok: false,
+        error: "BOT_TOKEN or TELEGRAM_WEBHOOK_SECRET is missing",
+      });
+    }
+
+    try {
+      const telegramResponse = await fetch(
+        `https://api.telegram.org/bot${botToken}/setWebhook`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: `https://${host}/api/telegram-webhook`,
+            secret_token: webhookSecret,
+            allowed_updates: ["chat_member"],
+            drop_pending_updates: false,
+          }),
+        }
+      );
+      const telegramResult = await telegramResponse.json().catch(() => ({}));
+      if (!telegramResponse.ok || !telegramResult.ok) {
+        console.error("Telegram setWebhook failed:", telegramResult);
+        return res.status(502).json({ ok: false, error: "Telegram webhook setup failed" });
+      }
+      return res.status(200).json({
+        ok: true,
+        message: "Telegram webhook configured with chat_member updates",
+        result: telegramResult.result,
+      });
+    } catch (error) {
+      console.error("Telegram setWebhook request failed:", error);
+      return res.status(502).json({ ok: false, error: "Could not configure Telegram webhook" });
+    }
+  }
+
   if (req.method !== "POST") {
-    return res.status(200).json({ ok: true, message: "Telegram webhook connected successfully" });
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
   const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
